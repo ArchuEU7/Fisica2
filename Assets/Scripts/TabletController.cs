@@ -1,18 +1,15 @@
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 using UnityEngine.InputSystem;
 
 public class TabletController : MonoBehaviour
 {
-    [SerializeField] Rig rigTablet;        // Rig_Tablet
-    [SerializeField] GameObject tablet;    // el cubo Tablet
-    [SerializeField] float velocidad = 4f; // rapidez de la transición
-
+    [SerializeField] GameObject tablet;   // el cubo Tablet
+    Animator animator;
     bool usandoTablet = false;
 
     void Start()
     {
-        rigTablet.weight = 0f;
+        animator = GetComponent<Animator>();
         tablet.SetActive(false);
     }
 
@@ -21,13 +18,8 @@ public class TabletController : MonoBehaviour
         if (Keyboard.current.tKey.wasPressedThisFrame)
         {
             usandoTablet = !usandoTablet;
-            if (usandoTablet) tablet.SetActive(true);
+            animator.SetBool("Texting", usandoTablet);
+            tablet.SetActive(usandoTablet);
         }
-
-        float objetivo = usandoTablet ? 1f : 0f;
-        rigTablet.weight = Mathf.MoveTowards(rigTablet.weight, objetivo, velocidad * Time.deltaTime);
-
-        if (!usandoTablet && rigTablet.weight == 0f)
-            tablet.SetActive(false);
     }
 }
