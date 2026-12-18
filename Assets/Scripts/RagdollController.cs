@@ -5,9 +5,11 @@ using UnityEngine.InputSystem;
 
 public class RagdollController : MonoBehaviour
 {
-    [SerializeField] Transform cadera;              // mixamorig10:Hips
+    [SerializeField] Transform cadera;              
     [SerializeField] float duracionLevantarse = 2f;
     [SerializeField] float fuerzaCaida = 60f;
+    [SerializeField] float tiempoParaRagdoll = 1f;  
+    float tiempoCayendo = 0f;
 
     Rigidbody[] huesos;
     Collider[] collidersHuesos;
@@ -35,7 +37,23 @@ public class RagdollController : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame && !esRagdoll)
+        
+        bool controlNormal = !esRagdoll && movimiento.enabled && controller.enabled;
+        if (controlNormal && !controller.isGrounded && controller.velocity.y < -0.1f)
+            tiempoCayendo += Time.deltaTime;
+        else
+            tiempoCayendo = 0f;
+
+       
+        if (tiempoCayendo > tiempoParaRagdoll)
+        {
+            Vector3 velocidadCaida = controller.velocity;   
+            ActivarRagdoll(true);
+            foreach (Rigidbody rb in huesos) rb.linearVelocity = velocidadCaida;
+            tiempoCayendo = 0f;
+        }
+        
+        else if (Keyboard.current.rKey.wasPressedThisFrame && !esRagdoll)
         {
             ActivarRagdoll(true);
             cadera.GetComponent<Rigidbody>().AddForce(-transform.forward * fuerzaCaida, ForceMode.Impulse);
@@ -77,7 +95,9 @@ public class RagdollController : MonoBehaviour
 
         ActivarRagdoll(false);
         movimiento.enabled = false;
-        animator.SetTrigger("GetUp");
+        animator.SetBool("Grounded", true);
+        animator.SetFloat("VerticalSpeed", 0f);
+        animator.Play("Getting Up", 0, 0f);
 
         yield return new WaitForSeconds(duracionLevantarse);
         movimiento.enabled = true;

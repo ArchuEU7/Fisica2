@@ -3,7 +3,7 @@ using UnityEngine;
 public class ThirdPersonCamera : MonoBehaviour
 {
     [Header("Objetivo")]
-    public Transform target;                 // arrastra aquí al Player
+    public Transform target;               
     public Vector3 targetOffset = new Vector3(0, 1.6f, 0); // mira a la altura de la cabeza
 
     [Header("Distancia")]
@@ -20,7 +20,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     [Header("Suavizado y colisión")]
     public float followSmooth = 10f;
-    public LayerMask collisionLayers = ~0;   // con qué choca la cámara
+    public LayerMask collisionLayers = ~0;   
     public float collisionRadius = 0.25f;
 
     float yaw, pitch;
@@ -31,30 +31,30 @@ public class ThirdPersonCamera : MonoBehaviour
         yaw = target.eulerAngles.y;
         pitch = startPitch;
         smoothPivot = target.position + targetOffset;
-        Cursor.lockState = CursorLockMode.Locked;  // esconde el ratón (Esc para liberarlo)
+        Cursor.lockState = CursorLockMode.Locked;  
     }
 
     void LateUpdate()
     {
-        // 1. Ratón: girar alrededor del jugador
+        // girar alrededor del jugador
         yaw += Input.GetAxis("Mouse X") * mouseSensitivity;
         pitch -= Input.GetAxis("Mouse Y") * mouseSensitivity;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
-        // 2. Rueda: zoom
+        // Rueda zoom
         distance -= Input.GetAxis("Mouse ScrollWheel") * zoomSpeed;
         distance = Mathf.Clamp(distance, minDistance, maxDistance);
 
-        // 3. Punto que seguimos, suavizado
+     
         Vector3 pivot = target.position + targetOffset;
         smoothPivot = Vector3.Lerp(smoothPivot, pivot, followSmooth * Time.deltaTime);
 
-        // 4. Posición deseada: detrás del pivote según la rotación
+   
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0);
         Vector3 dir = rot * Vector3.back;
         float finalDistance = distance;
 
-        // 5. Colisión: si hay una pared entre jugador y cámara, acercarla
+       
         if (Physics.SphereCast(smoothPivot, collisionRadius, dir, out RaycastHit hit,
                                distance, collisionLayers, QueryTriggerInteraction.Ignore))
             finalDistance = hit.distance;

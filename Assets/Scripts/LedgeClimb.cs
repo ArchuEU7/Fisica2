@@ -11,15 +11,15 @@ public class LedgeClimb : MonoBehaviour
     public UnityEngine.Animations.Rigging.TwoBoneIKConstraint ikIzq, ikDer;
     public float handSpacing = 0.25f;   // separación de cada mano respecto al centro
     float ikWeight;
-    float regrabBlockUntil;   // tiempo hasta el que no se puede volver a agarrar
+    float regrabBlockUntil;   //tiempo hasta el que no se puede volver a agarrar
 
     CharacterController controller;
     PlayerMovement movement;
     Animator animator;
 
     Transform izq, der;
-    Vector3 wallNormal;  // apunta desde la pared hacia el personaje
-    float t;             // 0 = extremo izq, 1 = extremo der
+    Vector3 wallNormal;  
+    float t;             
     bool hanging, climbing;
 
     void Start()
@@ -29,7 +29,7 @@ public class LedgeClimb : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
     }
 
-    // 1. Detectar la cornisa
+    // Detectar la cornisa
     void OnTriggerEnter(Collider other)
     {
         if (Time.time < regrabBlockUntil) return;
@@ -39,7 +39,7 @@ public class LedgeClimb : MonoBehaviour
         izq = other.transform.Find("Extremo_Izq");
         der = other.transform.Find("Extremo_Der");
 
-        // Punto del borde más cercano al personaje (0..1 en la línea)
+       
         Vector3 line = der.position - izq.position;
         t = Mathf.Clamp01(Vector3.Dot(transform.position - izq.position, line) / line.sqrMagnitude);
 
@@ -59,7 +59,7 @@ public class LedgeClimb : MonoBehaviour
         SnapToLedge();
     }
 
-    // 2. Colocar al personaje según t
+
     void SnapToLedge()
     {
         Vector3 edge = Vector3.Lerp(izq.position, der.position, t);
@@ -73,17 +73,17 @@ public class LedgeClimb : MonoBehaviour
     {
         if (!hanging) return;
 
-        // 3. Shimmy
+        
         float input = Input.GetAxisRaw("Horizontal");
         float length = Vector3.Distance(izq.position, der.position);
-        // izquierda del personaje = hacia ExtremoIzq; si está al revés, cambia el signo
+    
         float dir = Vector3.Dot(transform.right, (der.position - izq.position).normalized) > 0 ? input : -input;
         t = Mathf.Clamp01(t + dir * shimmySpeed * Time.deltaTime / length);
         bool atEnd = (t <= 0f && dir < 0) || (t >= 1f && dir > 0);
         animator.SetFloat("ShimmyDir", atEnd ? 0 : input, 0.1f, Time.deltaTime);
         SnapToLedge();
 
-        // 4. Subir o soltarse
+        // Subir o soltarse
         if (Input.GetKeyDown(KeyCode.W) || Input.GetButtonDown("Jump"))
             StartCoroutine(ClimbUp());
         else if (Input.GetKeyDown(KeyCode.S))
@@ -91,14 +91,14 @@ public class LedgeClimb : MonoBehaviour
     }
     void LateUpdate()
     {
-        // Subir o bajar suavemente el peso del IK
+      
         float targetWeight = hanging ? 1f : 0f;
         ikWeight = Mathf.MoveTowards(ikWeight, targetWeight, 4f * Time.deltaTime);
         ikIzq.weight = ikWeight;
         ikDer.weight = ikWeight;
         if (!hanging) return;
 
-        // Colocar cada target sobre el borde, a cada lado del personaje
+   
         Vector3 edge = Vector3.Lerp(izq.position, der.position, t);
         Vector3 lado = transform.right * handSpacing;
         ikIzq.data.target.position = edge - lado;
@@ -115,14 +115,14 @@ public class LedgeClimb : MonoBehaviour
 
         Vector3 edge = Vector3.Lerp(izq.position, der.position, t);
         Vector3 start = transform.position;
-        Vector3 mid = new Vector3(start.x, edge.y + 0.05f, start.z);   // a la altura del borde
-        Vector3 end = edge - wallNormal * 0.5f + Vector3.up * 0.05f;   // encima, ya dentro
+        Vector3 mid = new Vector3(start.x, edge.y + 0.05f, start.z);  
+        Vector3 end = edge - wallNormal * 0.5f + Vector3.up * 0.05f;   
 
         float elapsed = 0f;
         while (elapsed < climbDuration)
         {
             elapsed += Time.deltaTime;
-            float p = elapsed / climbDuration;    // progreso de 0 a 1
+            float p = elapsed / climbDuration;    
             if (p < 0.6f)
                 transform.position = Vector3.Lerp(start, mid, Mathf.SmoothStep(0, 1, p / 0.6f));
             else
